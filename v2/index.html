@@ -258,12 +258,12 @@
   /* ---------- вход по паролю ---------- */
   body.locked .wrap{display:none}
   .gate{
-    position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+    position:fixed;inset:0;z-index:10000;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;
     padding:24px;background:radial-gradient(120% 120% at 15% 0%,#fff 0%,var(--milk) 55%,var(--milk-2) 100%);
   }
   body.locked .gate{display:flex}
   .gate-card{
-    width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+    margin:auto;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
     border-radius:28px;padding:40px 32px 34px;text-align:center;
     box-shadow:0 30px 70px -30px rgba(22,35,63,.45);
   }
@@ -284,6 +284,7 @@
   .access .pill b{color:var(--orange)}
   .access .pill.warn{border-color:var(--orange);background:#FFF4E5}
   .access a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;opacity:.8}
+  .gate-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 38%;border-radius:18px;margin:6px 0 10px}
   .gate-start{margin:6px 0 18px;padding:18px 16px;border-radius:18px;background:var(--navy);color:var(--milk);text-align:center}
   .gate-start span{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
   .gate-start b{display:block;font-size:clamp(28px,7vw,38px);margin:6px 0 2px;color:var(--orange);font-weight:700}
@@ -295,6 +296,13 @@
   .gate-card.shake{animation:shake .35s ease}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 </style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Практична хімія тест-драйв · Новорічний потік">
+<meta property="og:description" content="Вхід до уроків через Telegram.">
+<meta property="og:image" content="https://elwayanita-dev.github.io/lessons/v2/covers/start.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="covers/start.jpg">
 <link rel="preload" as="image" href="covers/lesson1.jpg">
 <link rel="preload" as="image" href="covers/lesson2.jpg">
 </head>
@@ -302,6 +310,7 @@
 <div class="gate" id="gate">
   <div class="gate-card" id="gateCard">
     <div class="eyebrow" id="gateEyebrow"></div>
+    <img class="gate-photo" id="gatePhoto" src="covers/start.jpg" alt="Новорічний потік" width="1200" height="1200" hidden>
     <div class="gate-start" id="gateStart" hidden>
       <span>Потік стартує</span>
       <b id="gateStartDate"></b>
@@ -1046,6 +1055,7 @@ $('#gateEyebrow').textContent = COURSE.eyebrow;
       $('#gateStartDate').textContent = i.start_label;
       $('#gateStartLeft').textContent = 'до старту ' + daysWord(i.days_to_start);
       $('#gateStart').hidden = false;
+      $('#gatePhoto').hidden = false;
       $('#gateTitle').textContent = 'Вітаю в курсі!';
     }
   } catch (e) {}
