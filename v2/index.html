@@ -982,6 +982,10 @@ async function pollLogin(){
     clearInterval(pollTimer);
     $('#gateErr').textContent = 'Не бачу вас серед учасниць курсу. Якщо ви вже оплатили, напишіть Аніті в боті, і вона відкриє доступ.';
     setTimeout(prepareLogin, 4000);
+  } else if (st === 'not_started') {
+    clearInterval(pollTimer);
+    $('#gateText').textContent = 'Ви в курсі ✅ Доступ до уроків відкриється ' + r.json.start_label + '. У цей день заходьте на сайт, і відлік вашого доступу почнеться саме з нього.';
+    $('#gateBtn').style.display = 'none'; $('#gateErr').textContent = '';
   } else if (st === 'expired') {
     prepareLogin();
   }
@@ -998,7 +1002,10 @@ async function enter(){
     }, 5 * 60 * 1000);
     return true;
   }
-  if (r.status === 403 && r.json.error === 'expired') {
+  if (r.status === 403 && r.json.error === 'not_started') {
+    $('#gateText').textContent = 'Доступ до уроків відкриється ' + r.json.start_label + '. У цей день заходьте на сайт.';
+    $('#gateBtn').style.display = 'none';
+  } else if (r.status === 403 && r.json.error === 'expired') {
     store.set(TOKEN_KEY, '');
     $('#gateText').textContent = 'Ваш доступ до уроків завершився. Якщо хочете продовжити, напишіть Аніті.';
   } else if (r.status === 401 || r.status === 403) {
