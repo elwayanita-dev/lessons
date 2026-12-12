@@ -277,6 +277,13 @@
   }
   .gate-card input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(242,140,40,.18)}
   .gate-card .btn{width:100%;margin-top:14px;padding:15px 22px}
+  .gate-card .btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+  .gate-card a.btn{display:block;text-align:center;text-decoration:none}
+  .access{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px;font-size:14px;font-weight:600}
+  .access .pill{background:#fff;border:1px solid rgba(22,35,63,.12);border-radius:999px;padding:7px 14px;color:var(--navy)}
+  .access .pill b{color:var(--orange)}
+  .access .pill.warn{border-color:var(--orange);background:#FFF4E5}
+  .access a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;opacity:.8}
   .gate-err{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#C2410C}
   .gate-card.shake{animation:shake .35s ease}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -286,19 +293,19 @@
 </head>
 <body class="locked">
 <div class="gate" id="gate">
-  <form class="gate-card" id="gateCard" autocomplete="off">
+  <div class="gate-card" id="gateCard">
     <div class="eyebrow" id="gateEyebrow"></div>
     <h1>Вхід до уроків</h1>
-    <p>Введіть пароль, який ви отримали від мене в телеграм-каналі.</p>
-    <input id="gatePw" type="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль" autofocus>
-    <button class="btn btn-orange" type="submit" id="gateBtn">Увійти</button>
+    <p id="gateText">Натисніть кнопку: відкриється Telegram-бот. Натисніть у ньому «Старт», і сайт відкриється сам.</p>
+    <a class="btn btn-orange" id="gateBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">Увійти через Telegram</a>
     <div class="gate-err" id="gateErr" role="alert"></div>
-  </form>
+  </div>
 </div>
 <div class="wrap">
   <header>
     <div class="eyebrow" id="eyebrow"></div>
     <h1 id="courseTitle"></h1>
+    <div class="access" id="accessBar" hidden></div>
   </header>
 
   <div class="layout">
@@ -491,7 +498,7 @@ const LESSONS = [
 /* уроки, яких ще немає, і матеріали до них (файли лежать у папці materials) */
 /* (якщо знову знадобиться «урок незабаром»: NEXT_LESSON = { n: 5, materials: [...] }) */
 const NEXT_LESSON = null;
-const VAULT = {"iter": 310000, "salt": "+pdnSAEX6GwDu8f/QziuLA==", "iv": "i/1uVTk/wgQtxTQw", "data": "hBhlWFa5BsELw6UyT9g9hl+1lsJD2zZPLJOxuzzRroVqsyia9h6J2iooXF7zawTkKgZ3d0+TTCl4SIkwDa1gGLsnqHOdCiKtNCDsZaY/Ofc3ttJJZ5RuCxSLL4Xac6EfHp9TMoVORL7uXA/zXgtSmq36T3x2uEMyO2VQLTX0amDcTxmOy1YGZYaXkjnG5/n1D2EZF3E/pdyEcEBs+oa1e/GnxSmq3tTsDt4CRurBgLLngNRYBMz3fpuN3WtuoaVz4msK2dBg6uZafkim+E9BrB1cgp5yaMAYBphwHxSKr2gTNGVjvJChQpGt+Ozg3Cmb12ECTghk+uaw4O8236mz47Ox1fofJt28Ub8PvUxop7V36HzCcwugJNFaf8KecdKAaOdWqcVrNgm3uw=="};
+const VAULT = null; /* v2: ID відео видає сервер після входу через Telegram */
 /* ===================================================================== */
 
 const $ = s => document.querySelector(s);
@@ -666,7 +673,7 @@ function renderHw(){
   sec.classList.toggle('done', done);
   $('#hwBtn').href = l.hwUrl;
   $('#hwBtnTitle').textContent = l.hwTitle || 'Домашнє завдання';
-  $('#hwBtnSub').textContent = done ? 'Виконано ✓ · відкрити форму ще раз' : 'Пройти тест обов’язково';
+  $('#hwBtnSub').textContent = done ? 'Виконано ✓' : 'Надіслати у Telegram-боті';
   $('#hwOk').hidden = !HW_LOCK || !done;
   $('#hwCodeForm').hidden = !HW_LOCK || done;
   $('#hwNote').hidden = !HW_LOCK || done;
@@ -898,62 +905,114 @@ document.addEventListener('keydown', e => {
 box.addEventListener('contextmenu', e => e.preventDefault());
 box.addEventListener('dragstart', e => e.preventDefault());
 
-/* ---------- вхід по паролю ---------- */
-async function decryptIds(pw){
-  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey(
-    { name:'PBKDF2', salt:b64(VAULT.salt), iterations:VAULT.iter, hash:'SHA-256' },
-    base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
-  const buf = await crypto.subtle.decrypt({ name:'AES-GCM', iv:b64(VAULT.iv) }, key, b64(VAULT.data));
-  return JSON.parse(new TextDecoder().decode(buf));
+/* ---------- вхід через Telegram + особистий доступ ---------- */
+const API = 'https://anita-elway-bot.elwayanita-1b7.workers.dev';
+const TOKEN_KEY = 'course.token';
+let started = false, me = null;
+
+async function api(path, opts = {}){
+  const tok = store.get(TOKEN_KEY);
+  const r = await fetch(API + path, { ...opts, headers: { ...(opts.headers||{}), ...(tok ? { Authorization: 'Bearer ' + tok } : {}) } });
+  let j = null; try { j = await r.json(); } catch(e){}
+  return { status: r.status, json: j || {} };
 }
 
-let started = false;
-/* payload = { ids: [...ID відео по порядку], hw: { "1": { url, code } } } (з розшифрованого VAULT) */
+function daysWord(n){
+  const a = n % 100, b = n % 10;
+  const w = (a > 10 && a < 20) ? 'днів' : (b > 1 && b < 5) ? 'дні' : (b === 1) ? 'день' : 'днів';
+  return n + ' ' + w;
+}
+function renderAccess(){
+  const bar = $('#accessBar');
+  if (!me) { bar.hidden = true; return; }
+  const warn = me.days_left <= 7;
+  bar.hidden = false;
+  bar.innerHTML = `<span class="pill${warn ? ' warn' : ''}">Доступ до <b>${esc(me.access_end_label)}</b> · лишилось <b>${daysWord(me.days_left)}</b></span>`
+    + `<a href="${esc(me.bot_url)}" target="_blank" rel="noopener">Є запитання? Напишіть у бот</a>`;
+}
+
 function startCourse(payload){
   if (started) return; started = true;
-  const ids = Array.isArray(payload) ? payload : (payload.ids || []);
-  const hw = Array.isArray(payload) ? {} : (payload.hw || {});
+  const ids = payload.ids || [];
   ids.forEach((id, i) => { if (LESSONS[i]) LESSONS[i].id = id; });
-  Object.keys(hw).forEach(k => {
-    const l = LESSONS[+k]; if (l) { l.hwUrl = hw[k].url; l.hwCode = hw[k].h; }
-  });
+  LESSONS.forEach(l => { if (l.homework) l.hwUrl = me.bot_url; });
+  $('#hwNote2').textContent = 'Домашнє завдання обов’язкове: після перегляду уроку надішліть його боту, я перегляну й напишу вам.';
   document.body.classList.remove('locked');
   const last = parseInt(store.get('lessons.last'), 10);
   if (last >= 0 && last < LESSONS.length && lessonLocked(last) < 0) idx = last;
-  renderList(); renderNow(); renderChapters(); renderHw(); renderMats();
+  renderAccess(); renderList(); renderNow(); renderChapters(); renderHw(); renderMats();
   showVeil('start');
   loadApi();
 }
 
-$('#gateEyebrow').textContent = COURSE.eyebrow;
-$('#gateCard').addEventListener('submit', async e => {
-  e.preventDefault();
-  const pw = $('#gatePw').value.trim();
-  const err = $('#gateErr'), btn = $('#gateBtn');
-  if (!pw) { err.textContent = 'Введіть пароль.'; return; }
-  btn.disabled = true; err.textContent = '';
+function lockAgain(message){
+  store.set(TOKEN_KEY, '');
+  try { if (player && player.stopVideo) player.stopVideo(); } catch(e){}
+  location.reload();
+}
+
+/* сторінка входу */
+let loginCode = null, pollTimer = null, codeBorn = 0;
+async function prepareLogin(){
+  clearInterval(pollTimer);
+  const btn = $('#gateBtn'), err = $('#gateErr');
+  btn.setAttribute('aria-disabled', 'true');
   try {
-    const ids = await decryptIds(pw);
-    store.set('lessons.pw', pw);          /* запам'ятати на цьому пристрої */
-    startCourse(ids);
-  } catch (x) {
-    err.textContent = (window.crypto && crypto.subtle) ? 'Неправильний пароль. Спробуйте ще раз.'
-                                                         : 'Відкрийте сторінку за посиланням https://, а не як файл.';
-    const c = $('#gateCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
-    $('#gatePw').select();
-  } finally { btn.disabled = false; }
-});
+    const r = await api('/api/course/login/start', { method: 'POST' });
+    if (r.status !== 200) throw new Error('start');
+    loginCode = r.json.code; codeBorn = Date.now();
+    btn.href = r.json.url;
+    btn.removeAttribute('aria-disabled');
+    err.textContent = '';
+    pollTimer = setInterval(pollLogin, 2000);
+  } catch (e) {
+    err.textContent = 'Не вдалося з’єднатися із сервером. Оновіть сторінку трохи згодом.';
+  }
+}
+async function pollLogin(){
+  if (!loginCode) return;
+  if (Date.now() - codeBorn > 9 * 60 * 1000) { prepareLogin(); return; }
+  const r = await api('/api/course/login/check?code=' + encodeURIComponent(loginCode));
+  const st = r.json.status;
+  if (st === 'ok') {
+    clearInterval(pollTimer);
+    store.set(TOKEN_KEY, r.json.token);
+    await enter();
+  } else if (st === 'denied') {
+    clearInterval(pollTimer);
+    $('#gateErr').textContent = 'Не бачу вас серед учасниць курсу. Якщо ви вже оплатили, напишіть Аніті в боті, і вона відкриє доступ.';
+    setTimeout(prepareLogin, 4000);
+  } else if (st === 'expired') {
+    prepareLogin();
+  }
+}
+async function enter(){
+  const r = await api('/api/course/me');
+  if (r.status === 200) {
+    me = r.json;
+    startCourse(r.json);
+    setInterval(async () => {                    /* перевірка доступу: закінчився / закрили */
+      const c = await api('/api/course/me');
+      if (c.status === 200) { me = c.json; renderAccess(); }
+      else if (c.status === 401 || c.status === 403) lockAgain();
+    }, 5 * 60 * 1000);
+    return true;
+  }
+  if (r.status === 403 && r.json.error === 'expired') {
+    store.set(TOKEN_KEY, '');
+    $('#gateText').textContent = 'Ваш доступ до уроків завершився. Якщо хочете продовжити, напишіть Аніті.';
+  } else if (r.status === 401 || r.status === 403) {
+    store.set(TOKEN_KEY, '');
+  }
+  return false;
+}
+
+$('#gateEyebrow').textContent = COURSE.eyebrow;
 
 /* ---------- старт ---------- */
 (async () => {
-  const saved = store.get('lessons.pw');
-  if (saved && window.crypto && crypto.subtle) {
-    try { startCourse(await decryptIds(saved)); return; }
-    catch (x) { store.set('lessons.pw', ''); }   /* пароль змінили — просимо ввести знову */
-  }
-  setTimeout(() => { try { $('#gatePw').focus(); } catch(e){} }, 50);
+  if (store.get(TOKEN_KEY)) { try { if (await enter()) return; } catch (e) {} }
+  prepareLogin();
 })();
 </script>
 </body>
