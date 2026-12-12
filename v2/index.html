@@ -293,32 +293,48 @@
   .gate-info li{position:relative;padding:6px 0 6px 22px}
   .gate-info li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
   /* ---- новорічна вступна ---- */
-  .gate{background:
+  body.xmas .gate{background:
       radial-gradient(60% 40% at 12% 12%,rgba(242,193,78,.16),transparent 60%),
       radial-gradient(50% 40% at 90% 85%,rgba(200,16,46,.28),transparent 60%),
       radial-gradient(120% 90% at 50% -10%,#1f6e52 0%,#0f4132 45%,#082820 100%)}
-  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-  .lights{position:fixed;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:2;overflow:hidden}
-  .lights::before{content:"";position:absolute;left:-2%;right:-2%;top:2px;height:14px;border-bottom:2px solid rgba(7,22,17,.85);border-radius:0 0 50% 50%/0 0 100% 100%}
-  .lights i{position:relative;display:block;width:11px;height:17px;margin-top:9px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 14px 4px var(--c);animation:twinkle 2.2s ease-in-out infinite;animation-delay:var(--d)}
-  .lights i:nth-child(odd){margin-top:14px}
-  .lights i::before{content:"";position:absolute;left:2px;top:-5px;width:7px;height:6px;background:#0b1f18;border-radius:2px}
+  body.xmas #snow,body.xmas #snow2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  body.xmas .lights{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:2;overflow:hidden}
+  body.xmas .lights::before{content:"";position:absolute;left:-2%;right:-2%;top:2px;height:14px;border-bottom:2px solid rgba(7,22,17,.85);border-radius:0 0 50% 50%/0 0 100% 100%}
+  body.xmas .lights i{position:relative;display:block;width:11px;height:17px;margin-top:9px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 14px 4px var(--c);animation:twinkle 2.2s ease-in-out infinite;animation-delay:var(--d)}
+  body.xmas .lights i:nth-child(odd){margin-top:14px}
+  body.xmas .lights i::before{content:"";position:absolute;left:2px;top:-5px;width:7px;height:6px;background:#0b1f18;border-radius:2px}
   @keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.8)}}
-  .gate-card{position:relative;z-index:3;margin-top:62px;padding-top:28px;border:1.5px solid rgba(242,193,78,.7);
+  body.xmas .gate-card{position:relative;z-index:3;margin-top:62px;padding-top:28px;border:1.5px solid rgba(242,193,78,.7);
       box-shadow:0 0 0 6px rgba(255,255,255,.07),0 30px 80px -20px rgba(0,0,0,.65),0 0 60px -10px rgba(242,193,78,.35)}
-  .gate-card .eyebrow{color:#C8102E}
-  .gate-card h1{color:#0F4132}
-  .gate-card .btn-orange{background:linear-gradient(135deg,#E5193F,#B00D29);box-shadow:0 12px 26px -8px rgba(200,16,46,.75)}
-  .gate-card .btn-orange:hover{background:linear-gradient(135deg,#F02A50,#C21030)}
-  .gate-photo{border:3px solid #F2C14E;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
-  .gate-start{background:linear-gradient(135deg,#C8102E 0%,#8E0B22 100%);box-shadow:0 14px 30px -14px rgba(142,11,34,.9);position:relative;overflow:hidden}
-  .gate-start::after{content:"✦  ✦  ✦";position:absolute;right:10px;top:6px;font-size:11px;letter-spacing:6px;color:rgba(242,193,78,.8)}
-  .gate-start b{color:#FFD76A;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-  .gate-orn{margin:-2px 0 6px;font-size:15px;letter-spacing:4px;color:#C8102E}
-  .gate-info li:nth-child(1)::before{background:#C8102E}
-  .gate-info li:nth-child(2)::before{background:#1f7a57}
-  .gate-info li:nth-child(3)::before{background:#F2A900}
-  @media (prefers-reduced-motion:reduce){.lights i{animation:none}}
+  body.xmas .gate-card .eyebrow{color:#C8102E}
+  body.xmas .gate-card h1{color:#0F4132}
+  body.xmas .gate-card .btn-orange{background:linear-gradient(135deg,#E5193F,#B00D29);box-shadow:0 12px 26px -8px rgba(200,16,46,.75)}
+  body.xmas .gate-card .btn-orange:hover{background:linear-gradient(135deg,#F02A50,#C21030)}
+  body.xmas .gate-photo{border:3px solid #F2C14E;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+  body.xmas .gate-start{background:linear-gradient(135deg,#C8102E 0%,#8E0B22 100%);box-shadow:0 14px 30px -14px rgba(142,11,34,.9);position:relative;overflow:hidden}
+  body.xmas .gate-start::after{content:"✦  ✦  ✦";position:absolute;right:10px;top:6px;font-size:11px;letter-spacing:6px;color:rgba(242,193,78,.8)}
+  body.xmas .gate-start b{color:#FFD76A;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+  body.xmas .gate-orn{margin:-2px 0 6px;font-size:15px;letter-spacing:4px;color:#C8102E}
+  body.xmas .gate-info li:nth-child(1)::before{background:#C8102E}
+  body.xmas .gate-info li:nth-child(2)::before{background:#1f7a57}
+  body.xmas .gate-info li:nth-child(3)::before{background:#F2A900}
+  @media (prefers-reduced-motion:reduce){body.xmas .lights i{animation:none}}
+  body.xmas .gate .lights{position:fixed}
+  body.xmas #pageLights{top:0;z-index:5}
+  body.xmas.locked #pageLights,body:not(.xmas) #pageLights{display:none}
+  body:not(.xmas) #snow,body:not(.xmas) #snow2,body:not(.xmas) .lights,body:not(.xmas) .gate-orn{display:none}
+  body.xmas #snow2{z-index:0}
+  body.xmas .wrap{position:relative;z-index:1}
+  body.xmas.locked #snow2{display:none}
+  /* ---- новорічна тема всієї сторінки уроків ---- */
+  body.xmas{--navy:#0F4132;--navy-2:#1B5C46;--orange:#D4213D;--orange-d:#A8142E;
+    background:linear-gradient(180deg,#dcebe2 0,#eef0e6 340px,var(--milk) 760px) no-repeat,var(--milk)}
+  body.xmas header{padding-top:62px}
+  body.xmas .item.active{background:var(--navy)}
+  body.xmas .prog .bar i{background:linear-gradient(90deg,#F2C14E,#D4213D)}
+  body.xmas .access .pill{border-color:rgba(212,33,61,.35)}
+  body.xmas .player{box-shadow:0 28px 60px -28px rgba(15,65,50,.65),0 0 0 3px rgba(242,193,78,.55)}
+  body.xmas .eyebrow::before{background:#F2C14E}
   .gate-err{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#C2410C}
   .gate-card.shake{animation:shake .35s ease}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -333,7 +349,9 @@
 <link rel="preload" as="image" href="covers/lesson1.jpg">
 <link rel="preload" as="image" href="covers/lesson2.jpg">
 </head>
-<body class="locked">
+<body class="locked xmas">
+<canvas id="snow2" aria-hidden="true"></canvas>
+<div class="lights" id="pageLights" aria-hidden="true"></div>
 <div class="gate" id="gate">
   <canvas id="snow" aria-hidden="true"></canvas>
   <div class="lights" id="lights" aria-hidden="true"></div>
@@ -1092,42 +1110,53 @@ $('#gateEyebrow').textContent = COURSE.eyebrow;
   } catch (e) {}
 })();
 
-/* ---------- новорічне оформлення вступної: гірлянда + сніг ---------- */
+/* ---------- новорічне оформлення: гірлянда + сніг ---------- */
+/* Щоб прибрати свято після Нового року: XMAS = false (одна зміна). */
+const XMAS = true;
+if (!XMAS) document.body.classList.remove('xmas');
 (function(){
-  const L = $('#lights'), cols = ['#ff4d6d','#ffd166','#5eead4','#ffffff','#ff9f1c','#7dd3fc'];
-  const n = Math.max(10, Math.round(innerWidth / 46));
-  for (let i = 0; i < n; i++) {
-    const b = document.createElement('i');
-    b.style.setProperty('--c', cols[i % cols.length]);
-    b.style.setProperty('--d', ((i * 0.37) % 2.2).toFixed(2) + 's');
-    L.appendChild(b);
-  }
-  const cv = $('#snow'), g = cv.getContext('2d');
+  if (!XMAS) return;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, flakes = [];
-  function size(){
-    W = cv.width = innerWidth; H = cv.height = innerHeight;
-    const cnt = Math.min(90, Math.round(W / 14));
-    flakes = Array.from({ length: cnt }, () => ({
-      x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.8,
-      v: 0.35 + Math.random() * 0.9, p: Math.random() * 6.28, a: 0.45 + Math.random() * 0.5
-    }));
-  }
-  function draw(t){
-    g.clearRect(0, 0, W, H);
-    for (const f of flakes) {
-      g.globalAlpha = f.a; g.fillStyle = '#fff';
-      g.beginPath(); g.arc(f.x + Math.sin(t / 1800 + f.p) * 14, f.y, f.r, 0, 6.283); g.fill();
-      if (!reduce) { f.y += f.v; if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } }
+  function garland(L){
+    const cols = ['#ff4d6d','#ffd166','#5eead4','#ffffff','#ff9f1c','#7dd3fc'];
+    const n = Math.max(10, Math.round(innerWidth / 46));
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('i');
+      b.style.setProperty('--c', cols[i % cols.length]);
+      b.style.setProperty('--d', ((i * 0.37) % 2.2).toFixed(2) + 's');
+      L.appendChild(b);
     }
-    g.globalAlpha = 1;
   }
-  function loop(t){
-    if (!document.body.classList.contains('locked')) return;   /* увійшли: сніг не потрібен */
-    draw(t); requestAnimationFrame(loop);
+  garland($('#lights')); garland($('#pageLights'));
+  function snow(cv, o){
+    const g = cv.getContext('2d'); let W = 0, H = 0, flakes = [];
+    function size(){
+      W = cv.width = innerWidth; H = cv.height = innerHeight;
+      flakes = Array.from({ length: Math.min(o.max, Math.round(W / o.div)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6,
+        v: 0.3 + Math.random() * 0.8, p: Math.random() * 6.28, a: 0.5 + Math.random() * 0.45 }));
+    }
+    function draw(t){
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = '#fff'; g.strokeStyle = o.edge; g.lineWidth = 1;
+      for (const f of flakes) {
+        g.globalAlpha = f.a;
+        g.beginPath(); g.arc(f.x + Math.sin(t / 1800 + f.p) * 14, f.y, f.r, 0, 6.283); g.fill();
+        if (o.edge !== 'none') g.stroke();
+        if (!reduce) { f.y += f.v; if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } }
+      }
+      g.globalAlpha = 1;
+    }
+    function loop(t){
+      if (o.when()) { if (!reduce) draw(t); else if (!cv._drawn) { draw(0); cv._drawn = true; } }
+      else g.clearRect(0, 0, W, H);
+      requestAnimationFrame(loop);
+    }
+    size(); addEventListener('resize', size); requestAnimationFrame(loop);
   }
-  size(); addEventListener('resize', size);
-  if (reduce) draw(0); else requestAnimationFrame(loop);
+  snow($('#snow'), { max: 90, div: 14, edge: 'none', when: () => document.body.classList.contains('locked') });
+  /* на сторінці уроків сніг легкий і зникає, поки йде відео */
+  snow($('#snow2'), { max: 45, div: 28, edge: 'rgba(15,65,50,.28)', when: () => !document.body.classList.contains('locked') && state !== 1 });
 })();
 
 /* ---------- старт ---------- */
