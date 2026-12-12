@@ -284,6 +284,13 @@
   .access .pill b{color:var(--orange)}
   .access .pill.warn{border-color:var(--orange);background:#FFF4E5}
   .access a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;opacity:.8}
+  .gate-start{margin:6px 0 18px;padding:18px 16px;border-radius:18px;background:var(--navy);color:var(--milk);text-align:center}
+  .gate-start span{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+  .gate-start b{display:block;font-size:clamp(28px,7vw,38px);margin:6px 0 2px;color:var(--orange);font-weight:700}
+  .gate-start small{display:block;font-size:14px;opacity:.85}
+  .gate-info{list-style:none;margin:0 0 22px;padding:0;text-align:left;font-size:14px;line-height:1.5}
+  .gate-info li{position:relative;padding:6px 0 6px 22px}
+  .gate-info li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
   .gate-err{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#C2410C}
   .gate-card.shake{animation:shake .35s ease}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -295,7 +302,17 @@
 <div class="gate" id="gate">
   <div class="gate-card" id="gateCard">
     <div class="eyebrow" id="gateEyebrow"></div>
-    <h1>Вхід до уроків</h1>
+    <div class="gate-start" id="gateStart" hidden>
+      <span>Потік стартує</span>
+      <b id="gateStartDate"></b>
+      <small id="gateStartLeft"></small>
+    </div>
+    <h1 id="gateTitle">Вхід до уроків</h1>
+    <ul class="gate-info" id="gateInfo" hidden>
+      <li>Доступ до уроків діє <b id="gateMonths">2 місяці</b> з дня старту</li>
+      <li>Запитання, домашні завдання й відпрацювання надсилаєте в Telegram-боті</li>
+      <li>Вхід через Telegram: усе в один клік, без пароля</li>
+    </ul>
     <p id="gateText">Натисніть кнопку: відкриється Telegram-бот. Натисніть у ньому «Старт», і сайт відкриється сам.</p>
     <a class="btn btn-orange" id="gateBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">Увійти через Telegram</a>
     <div class="gate-err" id="gateErr" role="alert"></div>
@@ -1015,6 +1032,24 @@ async function enter(){
 }
 
 $('#gateEyebrow').textContent = COURSE.eyebrow;
+
+/* вступна: коли стартує потік (дату віддає сервер) */
+(async () => {
+  try {
+    const r = await api('/api/course/info');
+    const i = r.json;
+    if (!i || r.status !== 200) return;
+    const mw = i.months === 1 ? 'місяць' : (i.months < 5 ? 'місяці' : 'місяців');
+    $('#gateMonths').textContent = i.months + ' ' + mw;
+    $('#gateInfo').hidden = false;
+    if (i.start_label && !i.started) {
+      $('#gateStartDate').textContent = i.start_label;
+      $('#gateStartLeft').textContent = 'до старту ' + daysWord(i.days_to_start);
+      $('#gateStart').hidden = false;
+      $('#gateTitle').textContent = 'Вітаю в курсі!';
+    }
+  } catch (e) {}
+})();
 
 /* ---------- старт ---------- */
 (async () => {
