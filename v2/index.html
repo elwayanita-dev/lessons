@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Уроки курсу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root{
+    --milk:#F7F1E8;      /* молочный: фон */
+    --milk-2:#EFE6D8;
+    --card:#FFFBF5;
+    --navy:#16233F;      /* тёмно-синий: текст, плеер */
+    --navy-2:#223660;
+    --orange:#F28C28;    /* оранжевый: акценты и кнопки */
+    --orange-d:#D9741A;
+    --line:rgba(22,35,63,.12);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--milk);color:var(--navy);
+    font-family:'Comfortaa',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    line-height:1.5;min-height:100vh;
+    padding:0 max(20px,env(safe-area-inset-right)) 48px max(20px,env(safe-area-inset-left));
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  .wrap{max-width:1240px;margin:0 auto}
+
+  /* ---------- шапка ---------- */
+  header{padding:36px 0 26px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--orange-d);
+  }
+  .eyebrow::before{content:"";width:28px;height:2px;background:var(--orange);border-radius:2px}
+  h1{
+    font-family:'Comfortaa',system-ui,sans-serif;font-weight:700;
+    font-size:clamp(28px,4.2vw,46px);line-height:1.1;margin-top:12px;letter-spacing:-.01em;
+  }
+
+  /* ---------- сетка ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+  @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- плеер ---------- */
+  .player{
+    background:var(--navy);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 28px 60px -28px rgba(22,35,63,.6);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .stage{position:relative;aspect-ratio:16/9;background:#000}
+  .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  /* прозрачный слой над видео: клики не доходят до YouTube */
+  .shield{position:absolute;inset:0;z-index:2;cursor:pointer}
+
+  .veil{
+    position:absolute;inset:0;z-index:3;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    text-align:center;padding:24px;cursor:pointer;color:var(--milk);
+  }
+  .veil.show{display:flex}
+  .veil[data-mode="start"]{background:radial-gradient(120% 120% at 20% 10%,var(--navy-2) 0%,var(--navy) 60%)}
+  /* обкладинка відео перед запуском (на самій картинці вже є назва, тому тексту поверх немає) */
+  .veil[data-mode="start"].has-cover{background:var(--cover) center/cover no-repeat,#EDE7DB}
+  .veil[data-mode="start"].has-cover .cap{display:none}
+  .veil[data-mode="start"].has-cover .big-play{position:absolute;right:20px;bottom:20px;width:64px;height:64px;
+    background:rgba(22,35,63,.30);border:2px solid rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none}
+  .veil[data-mode="start"].has-cover:hover .big-play{background:rgba(242,140,40,.55);transform:scale(1.06)}
+  .veil[data-mode="start"].has-cover .big-play svg{width:24px;height:24px}
+  @media (max-width:600px){.veil[data-mode="start"].has-cover .big-play{width:50px;height:50px}.veil[data-mode="start"].has-cover .big-play svg{width:20px;height:20px}}
+  /* свій центр кнопки play для окремого уроку (LESSONS[i].playPos = {x, y}) */
+  .veil[data-mode="start"].has-cover.pp .big-play{left:var(--px);top:var(--py);right:auto;bottom:auto;transform:translate(-50%,-50%)}
+  .veil[data-mode="start"].has-cover.pp:hover .big-play{transform:translate(-50%,-50%) scale(1.06)}
+  .veil[data-mode="paused"]{background:rgba(22,35,63,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  .veil[data-mode="ended"],.veil[data-mode="error"]{background:radial-gradient(120% 120% at 80% 0%,var(--navy-2) 0%,var(--navy) 65%);cursor:default}
+  .veil .big-play{
+    width:84px;height:84px;border-radius:50%;background:var(--orange);
+    display:grid;place-items:center;box-shadow:0 14px 34px -10px rgba(242,140,40,.8);
+    transition:transform .18s ease,background .18s ease;
+  }
+  .veil:hover .big-play{transform:scale(1.06);background:var(--orange-d)}
+  .veil .big-play svg{width:34px;height:34px;margin-left:4px;fill:#fff}
+  .veil .tag{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--orange)}
+  .veil .vt{font-family:'Comfortaa',system-ui,sans-serif;font-weight:600;font-size:clamp(18px,3vw,30px);line-height:1.2;max-width:34ch}
+  .veil .vs{font-size:14px;opacity:.8;max-width:42ch}
+  .veil .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:999px;font-weight:700;font-size:15px;
+    transition:background .18s ease,transform .18s ease,opacity .18s ease,border-color .18s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:18px;height:18px;fill:currentColor}
+  .btn-orange{background:var(--orange);color:#fff}
+  .btn-orange:hover{background:var(--orange-d)}
+  .btn-ghost{border:1.5px solid currentColor;opacity:.9}
+  .btn-ghost:hover{opacity:1}
+  .btn[disabled]{opacity:.35;pointer-events:none}
+
+  /* панель управления под видео */
+  .controls{
+    display:flex;align-items:center;gap:14px;padding:12px 18px;color:var(--milk);
+    background:linear-gradient(180deg,#1a2a4b,var(--navy));
+  }
+  .ibtn{
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
+    transition:background .15s ease;
+  }
+  .ibtn:hover{background:rgba(247,241,232,.12)}
+  .ibtn svg{width:22px;height:22px;fill:var(--milk)}
+  .time{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;opacity:.85;white-space:nowrap}
+  .controls{position:relative;z-index:5}
+  .seekwrap{position:relative;flex:1;min-width:0;height:22px}
+  .seek{width:100%;min-width:0;-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer;--p:0%;margin:0;display:block}
+  .marks{position:absolute;inset:0;pointer-events:none}
+  .mark{position:absolute;top:50%;width:3px;height:11px;margin-left:-1.5px;transform:translateY(-50%);background:var(--milk);opacity:.9;border-radius:2px;box-shadow:0 0 0 1px rgba(22,35,63,.55)}
+  .tip{
+    position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);z-index:20;
+    max-width:min(320px,80vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    background:var(--milk);color:var(--navy);padding:7px 11px;border-radius:10px;font-size:12px;
+    box-shadow:0 10px 24px -8px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .12s ease;
+  }
+  .tip.show{opacity:1}
+  .tip b{color:var(--orange-d);font-variant-numeric:tabular-nums}
+  .seek::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--orange) var(--p),rgba(247,241,232,.22) var(--p))}
+  .seek::-moz-range-track{height:5px;border-radius:5px;background:rgba(247,241,232,.22)}
+  .seek::-moz-range-progress{height:5px;border-radius:5px;background:var(--orange)}
+  .seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;margin-top:-5px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .seek::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff}
+  .speed{font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;border:1.5px solid rgba(247,241,232,.35);color:var(--milk);flex:none}
+  .speed:hover{border-color:var(--orange);color:var(--orange)}
+
+  /* полноэкранный режим */
+  .player:fullscreen,.player.pseudo-fs{display:flex;flex-direction:column;border-radius:0;background:#000}
+  .player:fullscreen .stage,.player.pseudo-fs .stage{flex:1;aspect-ratio:auto;min-height:0}
+  .player.pseudo-fs{position:fixed;inset:0;z-index:9999;height:100vh;height:100dvh;width:100vw;max-width:none}
+  html.fs-lock,html.fs-lock body{overflow:hidden}
+  .player:-webkit-full-screen{display:flex;flex-direction:column;border-radius:0}
+  .player:-webkit-full-screen .stage{flex:1;aspect-ratio:auto;min-height:0}
+
+  /* ---------- название урока под плеером ---------- */
+  .now{padding:26px 4px 0}
+  .now .meta{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-d)}
+  .now h2{font-family:'Comfortaa',system-ui,sans-serif;font-weight:700;font-size:clamp(22px,2.8vw,32px);line-height:1.2;margin:8px 0 20px}
+  .now .nav{display:flex;gap:12px;flex-wrap:wrap}
+  .now .btn-ghost{color:var(--navy);border-color:var(--navy)}
+
+  /* ---------- таймкоды ---------- */
+  .chapters{margin-top:28px;padding:22px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+  .chapters[hidden]{display:none}
+  .chapters h3{font-size:20px;padding:0 8px 10px}
+  .chapters ol{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .ch{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;font-size:15px;line-height:1.35;transition:background .15s ease}
+  .ch:hover{background:var(--milk)}
+  .ch .tm{font-weight:700;color:var(--orange-d);font-variant-numeric:tabular-nums}
+  .ch.active{background:var(--navy);color:var(--milk)}
+  .ch.active .tm{color:var(--orange)}
+  .ch .cd{display:block;font-size:13px;line-height:1.4;opacity:.7;margin-top:3px}
+
+  /* ---------- домашнє завдання ---------- */
+  .dls{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+  .dls[hidden]{display:none}
+  .dl-big{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 26px;border-radius:22px;background:var(--navy);color:var(--milk);text-decoration:none;transition:transform .15s,box-shadow .15s;box-shadow:0 14px 32px -16px rgba(22,35,63,.6)}
+  .dl-big:hover{transform:translateY(-2px)}
+  .dl-big .t{display:flex;flex-direction:column;gap:5px}
+  .dl-big b{font-family:'Comfortaa',system-ui,sans-serif;font-size:clamp(18px,2.2vw,23px);line-height:1.2}
+  .dl-big small{font-size:14px;opacity:.8}
+  .dl-big svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .hw{margin-top:18px}
+  .hw[hidden]{display:none}
+  .hw-big{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 26px;border-radius:22px;background:var(--orange);color:#fff;text-decoration:none;box-shadow:0 14px 32px -14px rgba(242,140,40,.75);transition:transform .15s,box-shadow .15s}
+  .hw-big:hover{transform:translateY(-2px);box-shadow:0 18px 36px -14px rgba(242,140,40,.85)}
+  .hw-big-t{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .hw-big-t b{font-family:'Comfortaa',system-ui,sans-serif;font-size:clamp(20px,2.4vw,26px);line-height:1.2}
+  .hw-big-t small{font-size:15px;opacity:.92}
+  .hw-big svg{width:34px;height:34px;flex:none;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .hw .badge{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-d);background:#fff;padding:4px 10px;border-radius:999px}
+  .hw.done .hw-big{background:var(--navy);box-shadow:none}
+  .hw.done .hw-big .badge{color:var(--navy)}
+  .hw-note{font-size:14.5px;line-height:1.55;opacity:.85;padding:14px 6px 0;font-weight:600}
+  .hw-code{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px}
+  .hw-code[hidden],.hw-note[hidden]{display:none}
+  .hw-code input{flex:1;min-width:160px;font:inherit;font-size:16px;letter-spacing:.12em;text-align:center;padding:13px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);outline:none}
+  .hw-code input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(242,140,40,.18)}
+  .hw-err{min-height:18px;padding:6px 10px 0;font-size:13px;font-weight:600;color:#C2410C}
+  .hw-ok{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-top:10px;border-radius:14px;background:var(--navy);color:var(--milk);font-weight:600}
+  .hw-ok svg{width:20px;height:20px;fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  /* ---------- наступний урок + матеріали ---------- */
+  .soon[hidden]{display:none}
+  .soon{margin-top:28px;padding:26px 22px 22px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+  .soon-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .soon-head h3{font-size:22px}
+  .soon .pill{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--navy);padding:5px 11px;border-radius:999px}
+  .soon p.lead{font-size:14.5px;line-height:1.55;opacity:.8;margin:10px 0 18px}
+  .mat{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:18px;background:#fff}
+  @media (max-width:620px){.mat{grid-template-columns:minmax(0,1fr)}}
+  .mat.portrait{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+  .mat+.mat{margin-top:14px}
+  @media (max-width:620px){.mat.portrait{grid-template-columns:minmax(0,1fr)}.mat.portrait a.thumb{max-width:210px}}
+  .mat a.thumb{display:block;border-radius:12px;overflow:hidden;line-height:0;border:1px solid var(--line)}
+  .mat a.thumb img{width:100%;height:auto;display:block}
+  .mat .mt{font-family:'Comfortaa',system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1.3;margin-bottom:14px}
+  .mat .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .mat .btns a{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+  .mat .btns .dl{background:var(--orange);color:#fff}
+  .mat .btns .op{border:2px solid var(--navy);color:var(--navy)}
+  .mat .btns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .item.soon-item{cursor:default;opacity:.6;pointer-events:none}
+  .item.locked{opacity:.55}
+  .item.locked .ck{border-style:dashed}
+  .lock-note{margin:12px 6px 0;padding:10px 12px;border-radius:12px;background:var(--milk);font-size:13px;line-height:1.4;font-weight:600;display:none}
+  .lock-note.show{display:block}
+
+  /* ---------- список уроков ---------- */
+  .list{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 18px 14px;
+    position:sticky;top:20px;
+  }
+  @media (max-width:980px){.list{position:static}}
+  .list h3{font-family:'Comfortaa',system-ui,sans-serif;font-size:22px;padding:0 6px}
+  .prog{padding:10px 6px 16px}
+  .prog .txt{font-size:13px;font-weight:600;opacity:.7;margin-bottom:8px}
+  .prog .bar{height:6px;border-radius:6px;background:var(--milk-2);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:6px;transition:width .4s ease}
+  .items{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .item{
+    width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) 22px;gap:12px;align-items:center;
+    text-align:left;padding:12px 10px;border-radius:14px;transition:background .15s ease;
+  }
+  .item:hover{background:var(--milk)}
+  .item .n{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-weight:700;font-size:15px;background:var(--milk-2);color:var(--navy);
+  }
+  .item .t{font-weight:600;font-size:15px;line-height:1.3}
+  .item .d{font-size:12.5px;opacity:.6;margin-top:2px}
+  .item .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+  .item .ck svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .item.done .ck{background:var(--orange);border-color:var(--orange)}
+  .item.done .ck svg{opacity:1}
+  .item.active{background:var(--navy);color:var(--milk)}
+  .item.active .n{background:var(--orange);color:#fff}
+  .item.active .d{opacity:.7}
+  .item.active .ck{border-color:rgba(247,241,232,.35)}
+  .item.active.done .ck{border-color:var(--orange)}
+
+  .foot{margin:40px auto 0;max-width:1240px;font-size:12.5px;opacity:.5;text-align:center}
+  noscript{display:block;padding:40px;text-align:center}
+
+  /* ---------- вход по паролю ---------- */
+  body.locked .wrap{display:none}
+  .gate{
+    position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+    padding:24px;background:radial-gradient(120% 120% at 15% 0%,#fff 0%,var(--milk) 55%,var(--milk-2) 100%);
+  }
+  body.locked .gate{display:flex}
+  .gate-card{
+    width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+    border-radius:28px;padding:40px 32px 34px;text-align:center;
+    box-shadow:0 30px 70px -30px rgba(22,35,63,.45);
+  }
+  .gate-card .eyebrow{justify-content:center}
+  .gate-card h1{font-size:clamp(24px,5vw,30px);margin:14px 0 8px}
+  .gate-card p{font-size:14px;opacity:.7;margin-bottom:24px}
+  .gate-card input{
+    width:100%;font:inherit;font-size:16px;text-align:center;letter-spacing:.08em;
+    padding:15px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .gate-card input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(242,140,40,.18)}
+  .gate-card .btn{width:100%;margin-top:14px;padding:15px 22px}
+  .gate-err{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#C2410C}
+  .gate-card.shake{animation:shake .35s ease}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+<link rel="preload" as="image" href="covers/lesson1.jpg">
+<link rel="preload" as="image" href="covers/lesson2.jpg">
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateCard" autocomplete="off">
+    <div class="eyebrow" id="gateEyebrow"></div>
+    <h1>Вхід до уроків</h1>
+    <p>Введіть пароль, який ви отримали від мене в телеграм-каналі.</p>
+    <input id="gatePw" type="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль" autofocus>
+    <button class="btn btn-orange" type="submit" id="gateBtn">Увійти</button>
+    <div class="gate-err" id="gateErr" role="alert"></div>
+  </form>
+</div>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="courseTitle"></h1>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="player" id="player">
+        <div class="stage">
+          <div id="yt"></div>
+          <div class="shield" id="shield"></div>
+          <div class="veil show" id="veil" data-mode="start"></div>
+        </div>
+        <div class="controls">
+          <button class="ibtn" id="btnPlay" aria-label="Відтворити / пауза"></button>
+          <span class="time" id="tNow">0:00</span>
+          <div class="seekwrap" id="seekwrap">
+            <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотування">
+            <div class="marks" id="marks"></div>
+            <div class="tip" id="tip"></div>
+          </div>
+          <span class="time" id="tTotal">0:00</span>
+          <button class="speed" id="btnSpeed" aria-label="Швидкість">1×</button>
+          <button class="ibtn" id="btnFs" aria-label="На весь екран">
+            <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <section class="now">
+        <div class="meta" id="nowMeta"></div>
+        <h2 id="nowTitle"></h2>
+        <div class="nav">
+          <button class="btn btn-ghost" id="btnPrev">
+            <svg viewBox="0 0 24 24"><path d="M15.4 6.6 14 5.2 7.2 12 14 18.8l1.4-1.4L10 12z"/></svg>Попередній
+          </button>
+          <button class="btn btn-orange" id="btnNext">Наступний урок
+            <svg viewBox="0 0 24 24"><path d="m8.6 6.6 1.4-1.4 6.8 6.8-6.8 6.8-1.4-1.4L14 12z"/></svg>
+          </button>
+        </div>
+        <div class="dls" id="dls" hidden></div>
+        <div class="hw" id="hw" hidden>
+          <a class="hw-big" id="hwBtn" target="_blank" rel="noopener">
+            <span class="hw-big-t"><b id="hwBtnTitle">Домашнє завдання</b><small id="hwBtnSub">Пройти тест обов’язково</small></span>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <p class="hw-note" id="hwNote">Наступні уроки не відкриються, поки ви не виконаєте домашнє завдання. В кінці завдання ви отримаєте код, який необхідно ввести нижче, щоб відкрити наступні уроки.</p>
+          <p class="hw-note" id="hwNote2">Домашнє завдання обов’язкове: виконайте його після перегляду уроку.</p>
+          <form class="hw-code" id="hwCodeForm" autocomplete="off">
+            <input id="hwCode" type="text" placeholder="Код після відправки домашнього завдання" aria-label="Код після відправки домашнього завдання">
+            <button class="btn btn-orange" type="submit">Підтвердити</button>
+          </form>
+          <div class="hw-err" id="hwErr" role="alert"></div>
+          <div class="hw-ok" id="hwOk" hidden>
+            <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Домашнє завдання виконано. Наступні уроки відкриються, щойно вони з’являться.
+          </div>
+        </div>
+      </section>
+
+      <section class="chapters" id="chapters" hidden>
+        <h3>Таймкоди</h3>
+        <ol id="chList"></ol>
+      </section>
+
+
+      <section class="soon" id="soon" hidden>
+        <div class="soon-head"><h3>Матеріали до уроку</h3></div>
+        <p class="lead">Відкрийте або завантажте собі, щоб користуватися під час роботи.</p>
+        <div id="mats"></div>
+      </section>
+    </main>
+
+    <aside class="list">
+      <h3>Уроки курсу</h3>
+      <div class="prog">
+        <div class="txt" id="progTxt"></div>
+        <div class="bar"><i id="progBar"></i></div>
+      </div>
+      <ul class="items" id="items"></ul>
+      <div class="lock-note" id="lockNote"></div>
+    </aside>
+  </div>
+  <noscript>Для перегляду уроків увімкніть JavaScript.</noscript>
+</div>
+
+<script>
+/* =====================================================================
+   НАЛАШТУВАННЯ — назва курсу та список уроків.
+   Посилання на відео (ID) тут НЕ зберігаються відкритим текстом: вони лежать
+   у зашифрованому вигляді в VAULT і розшифровуються тільки правильним паролем.
+   Тому щоб додати урок або змінити пароль, потрібно заново зашифрувати VAULT.
+   ===================================================================== */
+const COURSE = {
+  eyebrow: 'Anita Elway',
+  title: 'Практична хімія тест-драйв'
+};
+/* порядок уроків тут має збігатися з порядком ID усередині VAULT */
+/* chapters — таймкоди: t = секунда початку теми, title = назва.
+   Якщо chapters порожній, блок таймкодів у цього уроку не показується. */
+const LESSONS = [
+  { title: 'Що можна виміряти, а що — лише відчуття?', duration: '54:56', cover: 'covers/lesson1.jpg', chapters: [
+    { t:    0, title: 'Вступ. Знайомство',
+      desc: 'Мета курсу і мета цього уроку.' },
+    { t:  415, title: 'Тема 1. «pH баз / кислотність»',
+      desc: 'Таблиці pH, міфи й реальність, що таке лужність і що таке кислотність, лакмусові папірці, принцип дії ремуверів.' },
+    { t:  870, title: 'Тема 2. «Липкий шар та конфлікт матеріалів»',
+      desc: 'Принцип і «внутрішня кухня» процесу полімеризації, що таке надмірна липкість і про що вона говорить, витирати чи не витирати: дві теорії.' },
+    { t: 1672, title: 'Тема 3. «Безкислотний / гіпоалергенний — що це означає насправді. Алергія»',
+      desc: 'Як пишеться чиста кислота в складі, де її можна зустріти, «алергенні компоненти» та їх альтернативи, сенсибілізація та алергія: у чому відмінність і за яким принципом вони виникають.' },
+    { t: 2407, title: 'Тема 4. «Адгезія і когезія»',
+      desc: 'Три принципи руйнування: адгезійне, когезійне та руйнування підкладки.' },
+    { t: 2717, title: 'Тема 5. «Види адгезії»',
+      desc: 'Хімічна, механічна, адсорбційна, дифузійна адгезія.' },
+    { t: 2936, title: 'Підсумки уроку та висновки' },
+    { t: 3180, title: 'Манікюрні лампи',
+      desc: 'Додатковий урок за межами програми та де його подивитись.' }
+  ] },
+  { title: 'Що сталося з цим нігтем?', duration: '24:38',
+    downloads: [ { title: 'Завантажити картку клієнта', sub: 'Аналіз нігтьової пластини · A4, PNG', file: 'materials/kartka-klienta-65cd6256.png', saveAs: 'Картка клієнта - Аналіз нігтьової пластини.png' } ], cover: 'covers/lesson2.jpg', playPos: { x: '63%', y: '77%' }, homework: true, hwTitle: 'Домашнє завдання №1', chapters: [
+    { t:   21, title: 'Тема 1. Із чого складається нігтьова пластина',
+      desc: 'Склад нігтя, шари нігтя, волога в нігті та її роль.' },
+    { t:  170, title: 'Механічне пошкодження',
+      desc: 'Як виникає, які є види, як відрізняти, техніка роботи з ними, лейконіхія та псевдолейконіхія — білі плями на нігті, підкладка з бази: як наносити.' },
+    { t:  870, title: 'Тема 2. Хімічне пошкодження',
+      desc: 'Види і походження, як воно виникає насправді, механізм виникнення опіків.' },
+    { t: 1063, title: 'Тема 3. Волога нігтьова пластина та технологія роботи з нею' },
+    { t: 1424, title: 'Домашнє завдання №1: тест' }
+  ] },
+  { title: 'Майстер-клас: який матеріал для якої задачі?', duration: '17:19', cover: 'covers/lesson3.jpg', playPos: { x: '11%', y: '85%' }, chapters: [
+    { t:   15, title: 'Що таке «трифазна система»' },
+    { t:   67, title: 'Аналіз вихідника' },
+    { t:  107, title: 'Відкриття кармана',
+      desc: 'Положення апельсинової палички, важливі нюанси.' },
+    { t:  175, title: 'Механічна підготовка' },
+    { t:  218, title: 'Чистка птеригію',
+      desc: 'Детальний розбір помилок і правильне положення.' },
+    { t:  391, title: 'Зріз по вологому',
+      desc: 'Чому я працюю без ремуверу (висновки з дослідження) і чим замінюю.' },
+    { t:  527, title: 'Знежирення',
+      desc: 'Технологія і помилки.' },
+    { t:  572, title: 'Нанесення ультрабонду' },
+    { t:  589, title: 'Нанесення підкладки з бази',
+      desc: 'Як виглядає перекриваючий шар і помилкова техніка з «тонким втираючим».' },
+    { t:  666, title: 'Реставрація архітектури гелем желе' },
+    { t:  791, title: 'Перекриваємо білдер-гелем' },
+    { t:  830, title: 'Опил форми: чіткий квадрат' },
+    { t:  876, title: 'Прибираємо довжину і випилюємо зворот' },
+    { t:  989, title: 'Підсумки',
+      desc: 'Які матеріали нам потрібні та для якої задачі.' }
+  ] },
+  { title: 'Все про полімеризацію', duration: '33:30', cover: 'covers/lesson4.jpg', playPos: { x: '11%', y: '85%' },
+    materials: [
+    { title: 'Таблиця «Що, скільки полімеризувати»',
+      file: 'materials/urok4-polimeryzatsiya-8255f2f7.png',
+      preview: 'materials/urok4-polimeryzatsiya-8255f2f7-prev.jpg',
+      saveAs: 'Таблиця - Що, скільки полімеризувати.png' },
+    { title: 'Таблиця для тестування фоточутливості',
+      file: 'materials/tablytsia-fotochutlyvist-ffb49036.png',
+      preview: 'materials/tablytsia-fotochutlyvist-ffb49036-prev.jpg',
+      saveAs: 'Таблиця для тестування фоточутливості.png', portrait: true },
+    { title: 'Таблиця тестування теплового спалаху',
+      file: 'materials/tablytsia-teplovyi-spalakh-da0d7d08.png',
+      preview: 'materials/tablytsia-teplovyi-spalakh-da0d7d08-prev.jpg',
+      saveAs: 'Таблиця тестування теплового спалаху.png', portrait: true }],
+    chapters: [
+    { t:   40, title: 'Що таке полімеризація',
+      desc: 'Олігомери, мономери, фотоініціатор.' },
+    { t:  117, title: 'Відчуття «печіння»',
+      desc: 'Фактори, які впливають на інтенсивність екзотермічної реакції, як робити тестування на «пекучість».' },
+    { t:  522, title: 'Фоточутливість',
+      desc: 'Що таке фоточутливий і нефоточутливий матеріал, чому це важливо, тестування на фоточутливість.' },
+    { t:  864, title: 'Інтервальна полімеризація',
+      desc: 'Чим відрізняється від режиму «зниженої потужності», як правильно робити.' },
+    { t: 1208, title: 'Механізм полімеризації',
+      desc: 'Як триває реакція в прозорих і в пігментованих продуктах, що являє собою пігмент; тест на просихання пігментованих продуктів на режимі інтервальної полімеризації.' },
+    { t: 1602, title: 'Теорія «світлового коридору»',
+      desc: 'Як дополімеризувати недосохший гель-лак новим способом, тестування.' },
+    { t: 1781, title: 'Як відрізняються властивості гелю в залежності від часу в лампі' }
+  ] },
+  { title: 'Праймери: потрібні чи ні?', duration: '20:57', cover: 'covers/lesson5b.jpg', playPos: { x: '11%', y: '86%' }, chapters: [
+    { t:    0, title: 'Вступ', desc: 'Про що урок.' },
+    { t:   32, title: 'Два види праймерів', desc: 'Принцип «двостороннього скотча».' },
+    { t:  106, title: 'Як база тримається без праймера', desc: '3 види адгезії.' },
+    { t:  225, title: 'Self-priming', desc: 'Чи можна без праймера.' },
+    { t:  370, title: 'Кислотний праймер', desc: 'Історія й мінуси.' },
+    { t:  528, title: 'Безкислотний праймер', desc: 'Склад і принцип дії.' },
+    { t:  718, title: 'HEMA-free бази', desc: 'Питання від учениці.' },
+    { t:  964, title: 'Два варіанти', desc: 'База + праймер або self-primer.' },
+    { t: 1065, title: 'Коли я використовую праймер' },
+    { t: 1137, title: 'Підсумки уроку' }
+  ] }
+];
+/* уроки, яких ще немає, і матеріали до них (файли лежать у папці materials) */
+/* (якщо знову знадобиться «урок незабаром»: NEXT_LESSON = { n: 5, materials: [...] }) */
+const NEXT_LESSON = null;
+const VAULT = {"iter": 310000, "salt": "+pdnSAEX6GwDu8f/QziuLA==", "iv": "i/1uVTk/wgQtxTQw", "data": "hBhlWFa5BsELw6UyT9g9hl+1lsJD2zZPLJOxuzzRroVqsyia9h6J2iooXF7zawTkKgZ3d0+TTCl4SIkwDa1gGLsnqHOdCiKtNCDsZaY/Ofc3ttJJZ5RuCxSLL4Xac6EfHp9TMoVORL7uXA/zXgtSmq36T3x2uEMyO2VQLTX0amDcTxmOy1YGZYaXkjnG5/n1D2EZF3E/pdyEcEBs+oa1e/GnxSmq3tTsDt4CRurBgLLngNRYBMz3fpuN3WtuoaVz4msK2dBg6uZafkim+E9BrB1cgp5yaMAYBphwHxSKr2gTNGVjvJChQpGt+Ozg3Cmb12ECTghk+uaw4O8236mz47Ox1fofJt28Ub8PvUxop7V36HzCcwugJNFaf8KecdKAaOdWqcVrNgm3uw=="};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const ICON = {
+  play:  '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>'
+};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+let watched = new Set();
+try { watched = new Set(JSON.parse(store.get('lessons.watched') || '[]')); } catch(e){}
+
+let idx = 0, player = null, ready = false, state = -1, seeking = false, tick = null, pauseT = null;
+const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+let rateI = 0;
+
+const fmt = s => {
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0');
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- шапка и список ---------- */
+$('#eyebrow').textContent = COURSE.eyebrow;
+$('#courseTitle').textContent = COURSE.title;
+document.title = COURSE.title + ' — уроки';
+
+/* ---------- домашнє завдання: що вже виконано і які уроки закриті ---------- */
+let hwDone = new Set();
+try { hwDone = new Set(JSON.parse(store.get('lessons.hw') || '[]')); } catch(e){}
+/* режим автора: відкривається особистим посиланням (#t=...), запам'ятовується в цьому браузері, блокування уроків не діє */
+const TEACHER_H = '93b2724c7d4bd14f0a65fd7cc0a565d774d04cbd529d5abe99302f84ad5511b7';
+let teacher = store.get('lessons.teacher') === '1';
+(async () => {
+  const m = /^#t=([0-9a-f]+)$/.exec(location.hash || '');
+  if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  let ok = false;
+  try { ok = (await sha256hex(m[1])) === TEACHER_H; } catch(e){}
+  if (ok) {
+    teacher = true; store.set('lessons.teacher', '1');
+    if (typeof started !== 'undefined' && started) { renderList(); renderNow(); }
+  }
+})();
+const needsHw = l => !!(l.homework && l.hwUrl);
+/* повертає номер уроку, чиє домашнє ще не виконане (і тому блокує урок i), або -1 */
+/* блокування уроків до домашки вимкнено; поставити true — і повернеться код підтвердження */
+const HW_LOCK = false;
+const lessonLocked = i => {
+  if (teacher || !HW_LOCK) return -1;
+  for (let k = 0; k < i; k++) if (needsHw(LESSONS[k]) && !hwDone.has(LESSONS[k].id)) return k;
+  return -1;
+};
+let lockT = null;
+function showLock(k){
+  const n = $('#lockNote');
+  n.textContent = `Спочатку виконайте домашнє завдання до уроку ${k+1}.`;
+  n.classList.add('show'); clearTimeout(lockT);
+  lockT = setTimeout(() => n.classList.remove('show'), 6000);
+}
+
+function renderMats(){
+  const list = LESSONS[idx].materials || [];
+  $('#soon').hidden = !list.length;
+  $('#mats').innerHTML = list.map(m => `
+    <div class="mat${m.portrait ? ' portrait' : ''}">
+      <a class="thumb" href="${esc(m.file)}" target="_blank" rel="noopener"><img src="${esc(m.preview)}" alt="${esc(m.title)}" loading="lazy"></a>
+      <div>
+        <div class="mt">${esc(m.title)}</div>
+        <div class="btns">
+          <a class="dl" href="${esc(m.file)}" download="${esc(m.saveAs)}"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Завантажити</a>
+          <a class="op" href="${esc(m.file)}" target="_blank" rel="noopener">Відкрити</a>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function renderList(){
+  $('#items').innerHTML = LESSONS.map((l,i) => `
+    <li><button class="item${i===idx?' active':''}${watched.has(l.id)?' done':''}${lessonLocked(i)>=0?' locked':''}" data-i="${i}">
+      <span class="n">${i+1}</span>
+      <span><div class="t">${esc(l.title)}</div><div class="d">${esc(l.duration||'')}</div></span>
+      <span class="ck"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+    </button></li>`).join('') +
+    (NEXT_LESSON ? `<li><button class="item soon-item" tabindex="-1" aria-disabled="true"><span class="n">${LESSONS.length+1}</span><span><div class="t">Урок ${NEXT_LESSON.n}</div><div class="d">Незабаром</div></span></button></li>` : '');
+  const n = LESSONS.filter(l => watched.has(l.id)).length;
+  $('#progTxt').textContent = `Переглянуто ${n} з ${LESSONS.length}`;
+  $('#progBar').style.width = (LESSONS.length ? n/LESSONS.length*100 : 0) + '%';
+}
+$('#items').addEventListener('click', e => {
+  const b = e.target.closest('.item'); if (!b) return;
+  select(+b.dataset.i, false);
+});
+
+function renderNow(){
+  const l = LESSONS[idx];
+  $('#nowMeta').textContent = `Урок ${idx+1} з ${LESSONS.length}`;
+  $('#nowTitle').textContent = l.title;
+  $('#btnPrev').disabled = idx === 0;
+  $('#btnNext').disabled = idx === LESSONS.length-1 || lessonLocked(idx+1) >= 0;
+  $('#tTotal').textContent = l.duration || '0:00';
+}
+
+/* ---------- таймкоди ---------- */
+const parseDur = s => String(s || '0:00').split(':').map(Number).reduce((a, x) => a*60 + x, 0);
+const curDuration = () => (ready && player && player.getDuration && player.getDuration()) || parseDur(LESSONS[idx].duration);
+let activeCh = -1;
+
+function renderMarks(){
+  const ch = LESSONS[idx].chapters || [], d = curDuration();
+  $('#marks').innerHTML = d ? ch.filter(c => c.t > 0)
+    .map(c => `<i class="mark" style="left:calc(7.5px + (100% - 15px) * ${c.t/d})"></i>`).join('') : '';
+}
+function setActiveCh(sec){
+  const ch = LESSONS[idx].chapters || []; let a = -1;
+  for (let i = 0; i < ch.length; i++) if (sec >= ch[i].t) a = i;
+  if (a === activeCh) return;
+  activeCh = a;
+  document.querySelectorAll('#chList .ch').forEach((b, i) => b.classList.toggle('active', i === a));
+}
+function renderChapters(){
+  const ch = LESSONS[idx].chapters || [];
+  $('#chapters').hidden = !ch.length;
+  $('#chList').innerHTML = ch.map((c, i) =>
+    `<li><button class="ch" data-t="${c.t}"><span class="tm">${fmt(c.t)}</span><span>${esc(c.title)}${c.desc ? `<span class="cd">${esc(c.desc)}</span>` : ''}</span></button></li>`).join('');
+  activeCh = -1; renderMarks(); setActiveCh(0);
+}
+$('#chList').addEventListener('click', e => {
+  const b = e.target.closest('.ch'); if (!b || !ready) return;
+  const t = +b.dataset.t;
+  hideVeil(); player.seekTo(t, true); player.playVideo(); setActiveCh(t);
+  $('#player').scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+(function(){
+  const wrap = $('#seekwrap'), tip = $('#tip');
+  wrap.addEventListener('mousemove', e => {
+    const r = wrap.getBoundingClientRect(), d = curDuration(); if (!d) return;
+    const p = Math.min(1, Math.max(0, (e.clientX - r.left - 7.5) / (r.width - 15)));
+    const sec = p * d; let name = '';
+    for (const c of (LESSONS[idx].chapters || [])) if (sec >= c.t) name = c.title;
+    tip.innerHTML = `<b>${fmt(sec)}</b>` + (name ? ' · ' + esc(name) : '');
+    const w = tip.offsetWidth;
+    tip.style.left = Math.min(r.width - w/2, Math.max(w/2, e.clientX - r.left)) + 'px';
+    tip.classList.add('show');
+  });
+  wrap.addEventListener('mouseleave', () => tip.classList.remove('show'));
+})();
+
+/* ---------- домашнє завдання (форма + код підтвердження) ---------- */
+async function sha256hex(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function renderDownloads(){
+  const l = LESSONS[idx], box = $('#dls'), list = l.downloads || [];
+  box.hidden = !list.length;
+  box.innerHTML = list.map(d => `
+    <a class="dl-big" href="${esc(d.file)}" download="${esc(d.saveAs)}">
+      <span class="t"><b>${esc(d.title)}</b>${d.sub ? `<small>${esc(d.sub)}</small>` : ''}</span>
+      <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+    </a>`).join('');
+}
+function renderHw(){
+  renderDownloads();
+  const l = LESSONS[idx], sec = $('#hw');
+  const show = needsHw(l);
+  sec.hidden = !show;
+  if (!show) return;
+  const done = HW_LOCK && hwDone.has(l.id);   /* без блокування «виконано» не показуємо: сайт цього не знає */
+  sec.classList.toggle('done', done);
+  $('#hwBtn').href = l.hwUrl;
+  $('#hwBtnTitle').textContent = l.hwTitle || 'Домашнє завдання';
+  $('#hwBtnSub').textContent = done ? 'Виконано ✓ · відкрити форму ще раз' : 'Пройти тест обов’язково';
+  $('#hwOk').hidden = !HW_LOCK || !done;
+  $('#hwCodeForm').hidden = !HW_LOCK || done;
+  $('#hwNote').hidden = !HW_LOCK || done;
+  $('#hwNote2').hidden = HW_LOCK;
+  $('#hwErr').textContent = '';
+}
+$('#hwCodeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const l = LESSONS[idx];
+  const v = $('#hwCode').value.trim().toLowerCase().replace(/\s+/g, '');
+  if (!v) return;
+  let ok = false;
+  try { ok = (await sha256hex(v)) === l.hwCode; } catch(x){}
+  if (ok) {
+    hwDone.add(l.id); store.set('lessons.hw', JSON.stringify([...hwDone]));
+    renderHw(); renderList(); renderNow();
+    if (veil.dataset.mode === 'ended') showVeil('ended');
+  } else {
+    $('#hwErr').textContent = 'Код не підійшов. Він з’являється в кінці домашнього завдання, після відправки.';
+  }
+});
+
+/* ---------- завіса поверх відео ---------- */
+const veil = $('#veil');
+function showVeil(mode, extra){
+  const l = LESSONS[idx], hasNext = idx < LESSONS.length-1;
+  let html = '';
+  if (mode === 'start' || mode === 'paused') {
+    html = `<div class="big-play">${ICON.play}</div>` +
+           (mode === 'start' ? `<div class="cap"><div class="tag">Урок ${idx+1}</div><div class="vt">${esc(l.title)}</div></div>` : '');
+  } else if (mode === 'ended') {
+    const hwPending = needsHw(l) && !(HW_LOCK && hwDone.has(l.id));
+    const nextOk = hasNext && lessonLocked(idx+1) < 0;
+    const hwBtn = hwPending ? `<button class="btn ${HW_LOCK ? 'btn-orange' : 'btn-orange'}" data-act="hw">Перейти до завдання</button>` : '';
+    const nextBtn = nextOk ? `<button class="btn ${hwPending ? 'btn-ghost' : 'btn-orange'}" data-act="next">Наступний урок</button>` : '';
+    html = `<div class="tag">Урок ${idx+1} завершено ✓</div>` +
+           (hwPending ? '<div class="vt">Тепер виконайте домашнє завдання</div>'
+                      : (nextOk ? '<div class="vt">Готові рухатися далі?</div>' : '')) +
+           `<div class="row">
+              <button class="btn btn-ghost" data-act="replay">Переглянути ще раз</button>
+              ${hwBtn}${nextBtn}
+            </div>`;
+  } else if (mode === 'error') {
+    html = `<div class="tag">Не вдалося завантажити відео</div>
+            <div class="vs">${esc(extra || 'Спробуйте оновити сторінку або зайдіть трохи пізніше.')}</div>
+            <div class="row"><button class="btn btn-orange" data-act="reload">Спробувати ще раз</button></div>`;
+  }
+  veil.dataset.mode = mode;
+  veil.classList.remove('has-cover', 'pp');
+  veil.innerHTML = html;
+  veil.classList.add('show');
+  if (mode === 'start') applyCover();
+}
+function hideVeil(){ veil.classList.remove('show'); }
+
+/* обкладинки лежать на сайті в папці covers (LESSONS[i].cover); вантажаться наперед, ще на екрані з паролем */
+LESSONS.forEach(l => { if (l.cover) { const im = new Image(); im.decoding = 'async'; im.src = l.cover; } });
+function applyCover(){
+  const l = LESSONS[idx];
+  if (!l.cover) return;
+  veil.style.setProperty('--cover', `url("${l.cover}")`);
+  veil.classList.add('has-cover');
+  veil.classList.toggle('pp', !!l.playPos);
+  if (l.playPos) { veil.style.setProperty('--px', l.playPos.x); veil.style.setProperty('--py', l.playPos.y); }
+}
+
+veil.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  e.stopPropagation();
+  if (act === 'next') return select(idx+1, false);
+  if (act === 'hw') { try { leaveFs(); } catch(x){} $('#hw').scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+  if (act === 'replay') { player.seekTo(0, true); player.playVideo(); return; }
+  if (act === 'reload') return select(idx, false);
+  if (veil.dataset.mode === 'start' || veil.dataset.mode === 'paused') togglePlay();
+});
+$('#shield').addEventListener('click', togglePlay);
+$('#shield').addEventListener('dblclick', toggleFs);
+
+/* ---------- YouTube ---------- */
+function loadApi(){
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady = function(){
+  const vars = { controls:0, disablekb:1, fs:0, rel:0, iv_load_policy:3, modestbranding:1, playsinline:1, cc_load_policy:0 };
+  if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+  player = new YT.Player('yt', {
+    host: 'https://www.youtube-nocookie.com',
+    videoId: LESSONS[idx].id,
+    playerVars: vars,
+    events: { onReady, onStateChange, onError }
+  });
+};
+/* вимикає субтитри YouTube (автоматичні або будь-які інші) у всіх уроках */
+function noCaptions(){
+  try { player.unloadModule('captions'); } catch(e){}
+  try { player.unloadModule('cc'); } catch(e){}
+}
+function onReady(){
+  ready = true; noCaptions();
+  const iframe = $('.stage iframe');
+  if (iframe) { iframe.setAttribute('tabindex','-1'); iframe.setAttribute('title','Відео уроку'); }
+  showVeil('start');
+}
+function onStateChange(e){
+  state = e.data;
+  clearTimeout(pauseT);
+  const S = YT.PlayerState;
+  $('#btnPlay').innerHTML = (state === S.PLAYING) ? ICON.pause : ICON.play;
+  if (state === S.PLAYING) {
+    hideVeil(); startTick(); noCaptions();
+    player.setPlaybackRate(RATES[rateI]);
+    const d = player.getDuration(); if (d) { $('#tTotal').textContent = fmt(d); renderMarks(); }
+  } else if (state === S.PAUSED) {
+    pauseT = setTimeout(() => { if (state === S.PAUSED && !seeking) showVeil('paused'); }, 350);
+  } else if (state === S.ENDED) {
+    watched.add(LESSONS[idx].id);
+    store.set('lessons.watched', JSON.stringify([...watched]));
+    renderList(); showVeil('ended');
+  } else if (state === S.CUED || state === S.UNSTARTED) {
+    if (state === S.CUED) showVeil('start');
+  }
+}
+function onError(e){
+  const m = {
+    2:   'Некоректне посилання на відео.',
+    5:   'Відео не вдається відтворити у вашому браузері.',
+    100: 'Відео не знайдено або воно приховане.',
+    101: 'Для цього відео вимкнено показ на сторонніх сайтах.',
+    150: 'Для цього відео вимкнено показ на сторонніх сайтах.',
+    153: 'Сторінку потрібно відкривати за звичайним посиланням (https://), а не як файл.'
+  };
+  showVeil('error', m[e.data]);
+}
+
+function startTick(){
+  clearInterval(tick);
+  tick = setInterval(() => {
+    if (!ready || seeking) return;
+    const d = player.getDuration() || 0, c = player.getCurrentTime() || 0;
+    if (d) { const v = c/d*1000; $('#seek').value = v; $('#seek').style.setProperty('--p', (v/10)+'%'); }
+    $('#tNow').textContent = fmt(c); setActiveCh(c);
+    if (state !== YT.PlayerState.PLAYING) clearInterval(tick);
+  }, 250);
+}
+
+function select(i, autoplay){
+  if (i < 0 || i >= LESSONS.length) return;
+  const blocker = lessonLocked(i);
+  if (blocker >= 0) { showLock(blocker); return; }
+  idx = i; store.set('lessons.last', String(i));
+  renderList(); renderNow(); renderChapters(); renderHw(); renderMats();
+  $('#seek').value = 0; $('#seek').style.setProperty('--p','0%'); $('#tNow').textContent = '0:00';
+  clearInterval(tick); clearTimeout(pauseT);
+  if (autoplay) { if (ready) { hideVeil(); player.loadVideoById(LESSONS[i].id); } }
+  else { showVeil('start'); if (ready) player.cueVideoById(LESSONS[i].id); }
+  if (window.matchMedia('(max-width:980px)').matches) $('#player').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function togglePlay(){
+  if (!ready) return;
+  const S = YT.PlayerState;
+  (state === S.PLAYING || state === S.BUFFERING) ? player.pauseVideo() : player.playVideo();
+}
+
+/* ---------- панель управления ---------- */
+$('#btnPlay').innerHTML = ICON.play;
+$('#btnPlay').addEventListener('click', togglePlay);
+$('#btnPrev').addEventListener('click', () => select(idx-1, false));
+$('#btnNext').addEventListener('click', () => select(idx+1, false));
+$('#btnSpeed').addEventListener('click', () => {
+  rateI = (rateI+1) % RATES.length;
+  $('#btnSpeed').textContent = RATES[rateI] + '×';
+  if (ready) player.setPlaybackRate(RATES[rateI]);
+});
+
+const seek = $('#seek');
+seek.addEventListener('input', () => {
+  seeking = true;
+  const d = ready ? (player.getDuration() || 0) : 0;
+  seek.style.setProperty('--p', (seek.value/10)+'%');
+  $('#tNow').textContent = fmt(seek.value/1000*d); setActiveCh(seek.value/1000*d);
+});
+seek.addEventListener('change', () => {
+  if (ready) {
+    const d = player.getDuration() || 0;
+    player.seekTo(seek.value/1000*d, true);
+    if (state !== YT.PlayerState.PLAYING) player.playVideo();
+  }
+  seeking = false; startTick();
+});
+
+/* ---------- полный экран ---------- */
+const box = $('#player');
+const nativeFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+function leaveFs(){
+  box.classList.remove('pseudo-fs');
+  document.documentElement.classList.remove('fs-lock');
+  if (nativeFs()) {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    try { const p = ex && ex.call(document); if (p && p.catch) p.catch(() => {}); } catch(e){}
+  }
+}
+function toggleFs(){
+  if (nativeFs() || box.classList.contains('pseudo-fs')) { leaveFs(); return; }
+  /* 1) запасной режим: плеер займёт всё окно, работает в любом браузере и во встроенных окнах */
+  box.classList.add('pseudo-fs');
+  document.documentElement.classList.add('fs-lock');
+  /* 2) а если браузер позволяет, дополнительно включаем настоящий полноэкранный режим */
+  const req = box.requestFullscreen || box.webkitRequestFullscreen;
+  if (req) { try { const p = req.call(box); if (p && p.catch) p.catch(() => {}); } catch(e){} }
+}
+document.addEventListener('fullscreenchange', () => { if (!nativeFs()) leaveFs(); });
+document.addEventListener('webkitfullscreenchange', () => { if (!nativeFs()) leaveFs(); });
+$('#btnFs').addEventListener('click', toggleFs);
+
+/* ---------- клавиатура ---------- */
+document.addEventListener('keydown', e => {
+  if (!ready) return;
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePlay(); }
+  else if (e.code === 'ArrowRight' && e.target !== seek) player.seekTo(player.getCurrentTime()+10, true);
+  else if (e.code === 'ArrowLeft'  && e.target !== seek) player.seekTo(player.getCurrentTime()-10, true);
+  else if (e.code === 'KeyF') toggleFs();
+  else if (e.code === 'Escape') leaveFs();
+});
+
+/* ---------- защита от случайных «скопировать/открыть на YouTube» ---------- */
+box.addEventListener('contextmenu', e => e.preventDefault());
+box.addEventListener('dragstart', e => e.preventDefault());
+
+/* ---------- вхід по паролю ---------- */
+async function decryptIds(pw){
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt:b64(VAULT.salt), iterations:VAULT.iter, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  const buf = await crypto.subtle.decrypt({ name:'AES-GCM', iv:b64(VAULT.iv) }, key, b64(VAULT.data));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+let started = false;
+/* payload = { ids: [...ID відео по порядку], hw: { "1": { url, code } } } (з розшифрованого VAULT) */
+function startCourse(payload){
+  if (started) return; started = true;
+  const ids = Array.isArray(payload) ? payload : (payload.ids || []);
+  const hw = Array.isArray(payload) ? {} : (payload.hw || {});
+  ids.forEach((id, i) => { if (LESSONS[i]) LESSONS[i].id = id; });
+  Object.keys(hw).forEach(k => {
+    const l = LESSONS[+k]; if (l) { l.hwUrl = hw[k].url; l.hwCode = hw[k].h; }
+  });
+  document.body.classList.remove('locked');
+  const last = parseInt(store.get('lessons.last'), 10);
+  if (last >= 0 && last < LESSONS.length && lessonLocked(last) < 0) idx = last;
+  renderList(); renderNow(); renderChapters(); renderHw(); renderMats();
+  showVeil('start');
+  loadApi();
+}
+
+$('#gateEyebrow').textContent = COURSE.eyebrow;
+$('#gateCard').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#gatePw').value.trim();
+  const err = $('#gateErr'), btn = $('#gateBtn');
+  if (!pw) { err.textContent = 'Введіть пароль.'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const ids = await decryptIds(pw);
+    store.set('lessons.pw', pw);          /* запам'ятати на цьому пристрої */
+    startCourse(ids);
+  } catch (x) {
+    err.textContent = (window.crypto && crypto.subtle) ? 'Неправильний пароль. Спробуйте ще раз.'
+                                                         : 'Відкрийте сторінку за посиланням https://, а не як файл.';
+    const c = $('#gateCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    $('#gatePw').select();
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- старт ---------- */
+(async () => {
+  const saved = store.get('lessons.pw');
+  if (saved && window.crypto && crypto.subtle) {
+    try { startCourse(await decryptIds(saved)); return; }
+    catch (x) { store.set('lessons.pw', ''); }   /* пароль змінили — просимо ввести знову */
+  }
+  setTimeout(() => { try { $('#gatePw').focus(); } catch(e){} }, 50);
+})();
+</script>
+</body>
+</html>
