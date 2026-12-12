@@ -329,12 +329,55 @@
   /* ---- новорічна тема всієї сторінки уроків ---- */
   body.xmas{--navy:#0F4132;--navy-2:#1B5C46;--orange:#D4213D;--orange-d:#A8142E;
     background:linear-gradient(180deg,#dcebe2 0,#eef0e6 340px,var(--milk) 760px) no-repeat,var(--milk)}
-  body.xmas header{padding-top:62px}
   body.xmas .item.active{background:var(--navy)}
   body.xmas .prog .bar i{background:linear-gradient(90deg,#F2C14E,#D4213D)}
   body.xmas .access .pill{border-color:rgba(212,33,61,.35)}
   body.xmas .player{box-shadow:0 28px 60px -28px rgba(15,65,50,.65),0 0 0 3px rgba(242,193,78,.55)}
   body.xmas .eyebrow::before{background:#F2C14E}
+  /* --- святкова шапка --- */
+  body.xmas header{position:relative;margin-top:58px;margin-bottom:26px;padding:44px 30px 30px;border-radius:30px;color:#fff;overflow:visible;
+    background:radial-gradient(circle at 12% 20%,rgba(242,193,78,.22),transparent 38%),radial-gradient(circle at 88% 80%,rgba(212,33,61,.28),transparent 40%),linear-gradient(135deg,#0F4132,#1B5C46 60%,#14503B);
+    box-shadow:0 22px 44px -22px rgba(15,65,50,.7),inset 0 0 0 2px rgba(242,193,78,.55)}
+  body.xmas header::before{content:"";position:absolute;left:26px;right:26px;top:-14px;height:30px;border-radius:30px 30px 0 0;
+    background:radial-gradient(circle at 20px 100%,#fff 19px,transparent 20px) 0 0/44px 30px repeat-x;filter:drop-shadow(0 -2px 2px rgba(15,65,50,.18))}
+  body.xmas header::after{content:"З Новим 2027 роком!";position:absolute;right:26px;bottom:24px;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:#14391E;
+    background:linear-gradient(135deg,#F7D774,#E9A93A);box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+  body.xmas header .eyebrow{color:#F7D774}
+  body.xmas header .eyebrow::before{background:#F7D774}
+  body.xmas h1{color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.25)}
+  body.xmas .access .pill{background:#fff;color:#0F4132;border-color:transparent}
+  body.xmas .access a{color:#fff;opacity:.9}
+  .xm-balls{position:absolute;right:46px;top:0;display:flex;gap:26px;pointer-events:none}
+  .xm-balls span{display:block;transform-origin:50% 0;animation:swing 3.4s ease-in-out infinite;animation-delay:var(--d)}
+  .xm-balls span::before{content:"";display:block;width:2px;height:var(--h);margin:0 auto;background:rgba(247,215,116,.85)}
+  .xm-balls span i{display:block;width:var(--s);height:var(--s);border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#fff9 0,#fff0 26%),radial-gradient(circle at 50% 50%,var(--c),color-mix(in srgb,var(--c) 55%,#000));
+    box-shadow:0 8px 14px -6px rgba(0,0,0,.55);position:relative}
+  .xm-balls span i::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:8px;margin-left:-6px;border-radius:2px;background:#F7D774}
+  @keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @media (prefers-reduced-motion:reduce){.xm-balls span{animation:none}}
+  body:not(.xmas) .xm-balls{display:none}
+  @media (max-width:700px){body.xmas header{padding:40px 20px 70px}.xm-balls{right:16px;gap:14px}.xm-balls span:nth-child(n+3){display:none}.xm-balls span i{transform:scale(.8)}.xm-balls{top:12px}body.xmas header::after{left:20px;right:auto;bottom:20px}}
+  /* --- список уроків: цукерка-смужка, золото --- */
+  body.xmas .list{border:0;position:sticky;box-shadow:0 20px 40px -24px rgba(15,65,50,.55),inset 0 0 0 2px rgba(242,193,78,.5);padding-top:30px;overflow:hidden}
+  body.xmas .list::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(-45deg,#D4213D 0 12px,#fff 12px 24px)}
+  @media (max-width:980px){body.xmas .list{position:relative}}
+  body.xmas .list h3::after{content:" ❄";color:#D4213D;font-size:.8em}
+  body.xmas .item:not(.active) .n{background:#F6E7C8}
+  body.xmas .item:hover{background:#F7F0DC}
+  body.xmas .btn-orange,body.xmas .hw-big,body.xmas .mat .btns .dl{background:linear-gradient(135deg,#E23552,#B4162F)}
+  body.xmas .hw-big,body.xmas .btn-orange{box-shadow:0 14px 30px -12px rgba(180,22,47,.75),inset 0 0 0 2px rgba(247,215,116,.7)}
+  body.xmas .mat{box-shadow:inset 0 0 0 2px rgba(242,193,78,.35)}
+  body.xmas .hw.done .hw-big{background:#0F4132}
+  body.xmas .ch.active .tm{color:#F7D774}
+  body.xmas .ch .tm{color:#B4162F}
+  /* --- замет внизу --- */
+  body.xmas{position:relative}
+  body.xmas::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38px;pointer-events:none;z-index:4;
+    background:radial-gradient(circle at 30px 100%,#fff 29px,transparent 30px) 0 100%/60px 38px repeat-x,radial-gradient(circle at 70px 100%,#fff 22px,transparent 23px) 0 100%/90px 30px repeat-x;
+    filter:drop-shadow(0 -3px 4px rgba(15,65,50,.2))}
+  body.xmas.locked::after{display:none}
+  body.xmas{padding-bottom:70px}
   .gate-err{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#C2410C}
   .gate-card.shake{animation:shake .35s ease}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -377,6 +420,7 @@
 </div>
 <div class="wrap">
   <header>
+    <div class="xm-balls" aria-hidden="true"><span style="--h:6px;--s:38px;--c:#D4213D;--d:0s"><i></i></span><span style="--h:30px;--s:30px;--c:#F2C14E;--d:-1s"><i></i></span><span style="--h:12px;--s:44px;--c:#2F8F6B;--d:-2s"><i></i></span><span style="--h:36px;--s:32px;--c:#E23552;--d:-.5s"><i></i></span><span style="--h:16px;--s:36px;--c:#7BB6E8;--d:-1.6s"><i></i></span></div>
     <div class="eyebrow" id="eyebrow"></div>
     <h1 id="courseTitle"></h1>
     <div class="access" id="accessBar" hidden></div>
