@@ -284,7 +284,7 @@
   .access .pill b{color:var(--orange)}
   .access .pill.warn{border-color:var(--orange);background:#FFF4E5}
   .access a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;opacity:.8}
-  .gate-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 38%;border-radius:18px;margin:6px 0 10px}
+  .gate-photo{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 42%;border-radius:18px;margin:6px 0 10px}
   .gate-start{margin:6px 0 18px;padding:18px 16px;border-radius:18px;background:var(--navy);color:var(--milk);text-align:center}
   .gate-start span{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
   .gate-start b{display:block;font-size:clamp(28px,7vw,38px);margin:6px 0 2px;color:var(--orange);font-weight:700}
@@ -292,6 +292,33 @@
   .gate-info{list-style:none;margin:0 0 22px;padding:0;text-align:left;font-size:14px;line-height:1.5}
   .gate-info li{position:relative;padding:6px 0 6px 22px}
   .gate-info li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+  /* ---- новорічна вступна ---- */
+  .gate{background:
+      radial-gradient(60% 40% at 12% 12%,rgba(242,193,78,.16),transparent 60%),
+      radial-gradient(50% 40% at 90% 85%,rgba(200,16,46,.28),transparent 60%),
+      radial-gradient(120% 90% at 50% -10%,#1f6e52 0%,#0f4132 45%,#082820 100%)}
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .lights{position:fixed;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:2;overflow:hidden}
+  .lights::before{content:"";position:absolute;left:-2%;right:-2%;top:2px;height:14px;border-bottom:2px solid rgba(7,22,17,.85);border-radius:0 0 50% 50%/0 0 100% 100%}
+  .lights i{position:relative;display:block;width:11px;height:17px;margin-top:9px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 14px 4px var(--c);animation:twinkle 2.2s ease-in-out infinite;animation-delay:var(--d)}
+  .lights i:nth-child(odd){margin-top:14px}
+  .lights i::before{content:"";position:absolute;left:2px;top:-5px;width:7px;height:6px;background:#0b1f18;border-radius:2px}
+  @keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.8)}}
+  .gate-card{position:relative;z-index:3;margin-top:62px;padding-top:28px;border:1.5px solid rgba(242,193,78,.7);
+      box-shadow:0 0 0 6px rgba(255,255,255,.07),0 30px 80px -20px rgba(0,0,0,.65),0 0 60px -10px rgba(242,193,78,.35)}
+  .gate-card .eyebrow{color:#C8102E}
+  .gate-card h1{color:#0F4132}
+  .gate-card .btn-orange{background:linear-gradient(135deg,#E5193F,#B00D29);box-shadow:0 12px 26px -8px rgba(200,16,46,.75)}
+  .gate-card .btn-orange:hover{background:linear-gradient(135deg,#F02A50,#C21030)}
+  .gate-photo{border:3px solid #F2C14E;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+  .gate-start{background:linear-gradient(135deg,#C8102E 0%,#8E0B22 100%);box-shadow:0 14px 30px -14px rgba(142,11,34,.9);position:relative;overflow:hidden}
+  .gate-start::after{content:"✦  ✦  ✦";position:absolute;right:10px;top:6px;font-size:11px;letter-spacing:6px;color:rgba(242,193,78,.8)}
+  .gate-start b{color:#FFD76A;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+  .gate-orn{margin:-2px 0 6px;font-size:15px;letter-spacing:4px;color:#C8102E}
+  .gate-info li:nth-child(1)::before{background:#C8102E}
+  .gate-info li:nth-child(2)::before{background:#1f7a57}
+  .gate-info li:nth-child(3)::before{background:#F2A900}
+  @media (prefers-reduced-motion:reduce){.lights i{animation:none}}
   .gate-err{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#C2410C}
   .gate-card.shake{animation:shake .35s ease}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -308,6 +335,8 @@
 </head>
 <body class="locked">
 <div class="gate" id="gate">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="lights" id="lights" aria-hidden="true"></div>
   <div class="gate-card" id="gateCard">
     <div class="eyebrow" id="gateEyebrow"></div>
     <img class="gate-photo" id="gatePhoto" src="covers/start.jpg" alt="Новорічний потік" width="1200" height="1200" hidden>
@@ -317,6 +346,7 @@
       <small id="gateStartLeft"></small>
     </div>
     <h1 id="gateTitle">Вхід до уроків</h1>
+    <div class="gate-orn" id="gateOrn" hidden aria-hidden="true">✦ 🎄 ✦</div>
     <ul class="gate-info" id="gateInfo" hidden>
       <li>Доступ до уроків діє <b id="gateMonths">2 місяці</b> з дня старту</li>
       <li>Запитання, домашні завдання й відпрацювання надсилаєте в Telegram-боті</li>
@@ -1057,8 +1087,47 @@ $('#gateEyebrow').textContent = COURSE.eyebrow;
       $('#gateStart').hidden = false;
       $('#gatePhoto').hidden = false;
       $('#gateTitle').textContent = 'Вітаю в курсі!';
+      $('#gateOrn').hidden = false;
     }
   } catch (e) {}
+})();
+
+/* ---------- новорічне оформлення вступної: гірлянда + сніг ---------- */
+(function(){
+  const L = $('#lights'), cols = ['#ff4d6d','#ffd166','#5eead4','#ffffff','#ff9f1c','#7dd3fc'];
+  const n = Math.max(10, Math.round(innerWidth / 46));
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('i');
+    b.style.setProperty('--c', cols[i % cols.length]);
+    b.style.setProperty('--d', ((i * 0.37) % 2.2).toFixed(2) + 's');
+    L.appendChild(b);
+  }
+  const cv = $('#snow'), g = cv.getContext('2d');
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, flakes = [];
+  function size(){
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    const cnt = Math.min(90, Math.round(W / 14));
+    flakes = Array.from({ length: cnt }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.8,
+      v: 0.35 + Math.random() * 0.9, p: Math.random() * 6.28, a: 0.45 + Math.random() * 0.5
+    }));
+  }
+  function draw(t){
+    g.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      g.globalAlpha = f.a; g.fillStyle = '#fff';
+      g.beginPath(); g.arc(f.x + Math.sin(t / 1800 + f.p) * 14, f.y, f.r, 0, 6.283); g.fill();
+      if (!reduce) { f.y += f.v; if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } }
+    }
+    g.globalAlpha = 1;
+  }
+  function loop(t){
+    if (!document.body.classList.contains('locked')) return;   /* увійшли: сніг не потрібен */
+    draw(t); requestAnimationFrame(loop);
+  }
+  size(); addEventListener('resize', size);
+  if (reduce) draw(0); else requestAnimationFrame(loop);
 })();
 
 /* ---------- старт ---------- */
